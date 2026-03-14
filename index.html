@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ParcelGo — Create Account</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #0077CC;
+      --blue-dark: #005599;
+      --blue-light: #E8F4FF;
+      --orange: #FF6600;
+      --orange-hover: #e05a00;
+      --gray-light: #f5f5f5;
+      --gray-border: #d1d1d1;
+      --gray-text: #555;
+      --error: #cc0000;
+      --success: #2e7d32;
+      --white: #ffffff;
+      --radius: 6px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.10);
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--gray-light);
+      color: #222;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--blue);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      height: 64px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--white);
+    }
+    .logo span { color: var(--orange); }
+    .header-tagline {
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      margin-left: 20px;
+      border-left: 1px solid rgba(255,255,255,0.3);
+      padding-left: 20px;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      background: var(--blue-dark);
+      padding: 16px 40px;
+      display: flex;
+      gap: 0;
+      align-items: center;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      flex: 1;
+      position: relative;
+    }
+    .step::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: rgba(255,255,255,0.2);
+      margin-left: 8px;
+    }
+    .step:last-child::after { display: none; }
+    .step.active { color: #fff; font-weight: 700; }
+    .step.done { color: var(--orange); }
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step.active .step-num { background: var(--orange); color: #fff; }
+    .step.done .step-num { background: var(--orange); color: #fff; }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 860px;
+      margin: 36px auto 60px;
+      padding: 0 16px;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .page-sub {
+      color: var(--gray-text);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+    .page-sub a { color: var(--orange); text-decoration: none; font-weight: 600; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--blue);
+      color: var(--white);
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header .icon {
+      width: 28px; height: 28px;
+      background: var(--orange);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .card-body { padding: 24px; }
+
+    /* ── FORM GRID ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 20px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    .field label .req { color: var(--orange); margin-left: 2px; }
+    .field input, .field select, .field textarea {
+      padding: 10px 12px;
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: #222;
+      background: var(--white);
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(77,20,140,0.1);
+    }
+    .field input.error { border-color: var(--error); }
+    .field .hint { font-size: 11px; color: #888; margin-top: 2px; }
+    .field .err-msg { font-size: 11px; color: var(--error); display: none; margin-top: 2px; }
+    .field .err-msg.show { display: block; }
+
+    /* password strength */
+    .strength-bar {
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 6px;
+      background: #e0e0e0;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0;
+      transition: width 0.3s, background 0.3s;
+      border-radius: 2px;
+    }
+    .strength-label { font-size: 11px; color: #888; margin-top: 3px; }
+
+    /* ── CONTACT ROWS ── */
+    .contact-list { display: flex; flex-direction: column; gap: 10px; }
+    .contact-row {
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--gray-light);
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .contact-row select, .contact-row input {
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 13px;
+      background: var(--white);
+      width: 100%;
+    }
+    .contact-row select:focus, .contact-row input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .btn-remove {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.2s;
+    }
+    .btn-remove:hover { color: var(--error); }
+
+    /* ── ADDRESS CARDS ── */
+    .address-list { display: flex; flex-direction: column; gap: 16px; }
+    .address-card {
+      border: 1.5px solid var(--gray-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .address-card-header {
+      background: var(--blue-light);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .address-card-body { padding: 16px; }
+    .addr-tag {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 11px;
+    }
+    .addr-tag.default { background: var(--orange); }
+
+    /* ── BILLING CHECKBOX ── */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #fff8f2;
+      border: 1.5px solid #ffd5b0;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+    .checkbox-row label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      cursor: pointer;
+    }
+
+    /* ── ADD BUTTONS ── */
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 8px 16px;
+      background: none;
+      border: 1.5px dashed var(--blue);
+      border-radius: var(--radius);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-add:hover { background: var(--blue-light); }
+    .btn-add .plus {
+      width: 20px; height: 20px;
+      background: var(--orange);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; line-height: 1;
+    }
+
+    /* ── TERMS ── */
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 16px 0 0;
+    }
+    .terms-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      margin-top: 2px;
+      accent-color: var(--blue);
+      flex-shrink: 0;
+    }
+    .terms-row label { font-size: 13px; color: #555; line-height: 1.5; }
+    .terms-row a { color: var(--orange); font-weight: 600; text-decoration: none; }
+
+    /* ── SUBMIT AREA ── */
+    .submit-area {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .btn-back {
+      padding: 12px 28px;
+      border: 2px solid var(--blue);
+      background: none;
+      border-radius: var(--radius);
+      color: var(--blue);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-back:hover { background: var(--blue-light); }
+    .btn-submit {
+      padding: 12px 36px;
+      background: var(--orange);
+      border: none;
+      border-radius: var(--radius);
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 3px 10px rgba(255,102,0,0.35);
+    }
+    .btn-submit:hover { background: var(--orange-hover); transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── REQUIRED NOTE ── */
+    .req-note { font-size: 12px; color: #888; margin-bottom: 8px; }
+    .req-note span { color: var(--orange); font-weight: 700; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+      .contact-row { grid-template-columns: 1fr auto; }
+      .contact-row select { grid-column: 1 / -1; }
+      header { padding: 0 16px; }
+      .progress-wrap { padding: 12px 16px; }
+      main { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Parcel<span>Go</span></div>
+  <div class="header-tagline">Fast. Reliable. Sustainable.</div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="step active">
+    <div class="step-num">1</div>
+    <span>Account Info</span>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <span>Billing Details</span>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <span>Verify Email</span>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <span>Done</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <div class="page-title">Create your ParcelGo account</div>
+  <p class="page-sub">Already have an account? <a href="#">Sign in here</a></p>
+
+  <form id="registerForm" novalidate>
+    <p class="req-note"><span>*</span> Required fields</p>
+
+    <!-- ── SECTION 1: Credentials ── -->
+    <div class="card">
+      <div class="card-header"><div class="icon">🔐</div> Login Credentials</div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Username <span class="req">*</span></label>
+            <input type="text" id="username" placeholder="e.g. jsmith92" autocomplete="username" required />
+            <span class="hint">4–20 characters, letters and numbers only</span>
+            <span class="err-msg" id="err-username">Please enter a valid username.</span>
+          </div>
+          <div class="field">
+            <label>Password <span class="req">*</span></label>
+            <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password" required />
+            <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+            <div class="strength-label" id="strengthLabel"></div>
+            <span class="err-msg" id="err-password">Password must be at least 8 characters.</span>
+          </div>
+          <div class="field">
+            <label>Confirm Password <span class="req">*</span></label>
+            <input type="password" id="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required />
+            <span class="err-msg" id="err-confirm">Passwords do not match.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: Personal Info ── -->
+    <div class="card">
+      <div class="card-header"><div class="icon">👤</div> Personal Information</div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>First Name <span class="req">*</span></label>
+            <input type="text" id="firstName" placeholder="Jane" required />
+            <span class="err-msg" id="err-firstName">Please enter your first name.</span>
+          </div>
+          <div class="field">
+            <label>Last Name <span class="req">*</span></label>
+            <input type="text" id="lastName" placeholder="Smith" required />
+            <span class="err-msg" id="err-lastName">Please enter your last name.</span>
+          </div>
+          <div class="field">
+            <label>Date of Birth <span class="req">*</span></label>
+            <input type="date" id="dob" required />
+            <span class="err-msg" id="err-dob">Please enter your date of birth.</span>
+          </div>
+          <div class="field">
+            <label>Primary Email <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="jane.smith@email.com" autocomplete="email" required />
+            <span class="err-msg" id="err-email">Please enter a valid email address.</span>
+          </div>
+          <div class="field">
+            <label>Mobile Phone <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="+61 4XX XXX XXX" autocomplete="tel" required />
+            <span class="err-msg" id="err-phone">Please enter a valid phone number.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: Additional Contacts ── -->
+    <div class="card">
+      <div class="card-header"><div class="icon">📋</div> Additional Contact Details <span style="font-weight:400;font-size:12px;margin-left:8px;opacity:0.75">(optional)</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:#666;margin-bottom:14px;">Add other ways to reach you — used for notifications and delivery updates.</p>
+        <div class="contact-list" id="contactList">
+          <!-- populated by JS -->
+        </div>
+        <button type="button" class="btn-add" id="btnAddContact">
+          <span class="plus">+</span> Add Contact
+        </button>
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: Delivery Addresses ── -->
+    <div class="card">
+      <div class="card-header"><div class="icon">📦</div> Delivery / Pickup Addresses <span style="font-weight:400;font-size:12px;margin-left:8px;opacity:0.75">(minimum 1 required)</span></div>
+      <div class="card-body">
+        <div class="address-list" id="deliveryList">
+          <!-- populated by JS -->
+        </div>
+        <button type="button" class="btn-add" id="btnAddAddress">
+          <span class="plus">+</span> Add Another Address
+        </button>
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: Billing Address ── -->
+    <div class="card">
+      <div class="card-header"><div class="icon">💳</div> Billing Address</div>
+      <div class="card-body">
+        <div class="checkbox-row" onclick="toggleBillingSame()">
+          <input type="checkbox" id="billingSame" onchange="toggleBillingSame()" />
+          <label for="billingSame">Same as my first delivery address — autofill billing details</label>
+        </div>
+        <div id="billingFields">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TERMS & SUBMIT ── -->
+    <div class="card">
+      <div class="card-body">
+        <div class="terms-row">
+          <input type="checkbox" id="terms" required />
+          <label for="terms">I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a> of ParcelGo. I consent to receiving delivery notifications and account updates.</label>
+        </div>
+        <span class="err-msg" id="err-terms" style="padding-left:26px;">You must agree to the terms to continue.</span>
+        <div class="submit-area">
+          <button type="button" class="btn-back">← Back</button>
+          <button type="submit" class="btn-submit">Save and Continue →</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>
+
+<script>
+  // ── ADDRESS TEMPLATE ──────────────────────────────────────
+  let deliveryCount = 0;
+
+  function addressHTML(id, label, isFirst) {
+    return `
+      <div class="address-card" id="addrCard-${id}">
+        <div class="address-card-header">
+          <span>${label}</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${isFirst ? '<span class="addr-tag default">Default</span>' : ''}
+            <input type="text" placeholder='Label (e.g. "Home")' style="padding:4px 10px;border:1.5px solid #c5a7e0;border-radius:20px;font-size:12px;font-weight:600;color:#4D148C;width:130px;background:#fff;"/>
+            ${!isFirst ? `<button type="button" class="btn-remove" onclick="removeAddress(${id})" title="Remove">✕</button>` : ''}
+          </div>
+        </div>
+        <div class="address-card-body">
+          <div class="form-grid">
+            <div class="field"><label>Unit / Apt</label><input type="text" placeholder="Unit 2B" /></div>
+            <div class="field"><label>Street Number <span class="req">*</span></label><input type="text" placeholder="42" required /></div>
+            <div class="field full"><label>Street Name <span class="req">*</span></label><input type="text" placeholder="Rundle Mall" required /></div>
+            <div class="field full"><label>Street Detail (optional)</label><input type="text" placeholder="Building name, floor, etc." /></div>
+            <div class="field"><label>City / Suburb <span class="req">*</span></label><input type="text" placeholder="Adelaide" required /></div>
+            <div class="field"><label>Postcode <span class="req">*</span></label><input type="text" placeholder="5000" required /></div>
+            <div class="field"><label>State <span class="req">*</span></label>
+              <select required>
+                <option value="">— Select —</option>
+                <option>ACT</option><option>NSW</option><option>NT</option>
+                <option selected>SA</option><option>QLD</option><option>TAS</option>
+                <option>VIC</option><option>WA</option>
+              </select>
+            </div>
+            <div class="field"><label>Country <span class="req">*</span></label>
+              <select required>
+                <option value="AU" selected>Australia</option>
+                <option value="NZ">New Zealand</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="field full"><label>Notes</label><input type="text" placeholder="e.g. Leave at front door, buzz unit 4" /></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function addDeliveryAddress() {
+    deliveryCount++;
+    const list = document.getElementById('deliveryList');
+    const isFirst = deliveryCount === 1;
+    const label = isFirst ? 'Address 1 — Primary' : `Address ${deliveryCount}`;
+    const div = document.createElement('div');
+    div.innerHTML = addressHTML(deliveryCount, label, isFirst);
+    list.appendChild(div.firstElementChild);
+  }
+
+  function removeAddress(id) {
+    const el = document.getElementById(`addrCard-${id}`);
+    if (el) el.remove();
+  }
+
+  // Init first address
+  addDeliveryAddress();
+  document.getElementById('btnAddAddress').addEventListener('click', addDeliveryAddress);
+
+  // ── BILLING ADDRESS ───────────────────────────────────────
+  function billingFieldsHTML() {
+    return `
+      <div class="form-grid" id="billingGrid">
+        <div class="field"><label>Unit / Apt</label><input type="text" id="b-unit" placeholder="Unit 2B"/></div>
+        <div class="field"><label>Street Number <span class="req">*</span></label><input type="text" id="b-number" placeholder="42" required/></div>
+        <div class="field full"><label>Street Name <span class="req">*</span></label><input type="text" id="b-street" placeholder="Rundle Mall" required/></div>
+        <div class="field full"><label>Street Detail (optional)</label><input type="text" id="b-street2" placeholder="Building name, floor, etc."/></div>
+        <div class="field"><label>City / Suburb <span class="req">*</span></label><input type="text" id="b-city" placeholder="Adelaide" required/></div>
+        <div class="field"><label>Postcode <span class="req">*</span></label><input type="text" id="b-post" placeholder="5000" required/></div>
+        <div class="field"><label>State <span class="req">*</span></label>
+          <select id="b-state" required>
+            <option value="">— Select —</option>
+            <option>ACT</option><option>NSW</option><option>NT</option>
+            <option selected>SA</option><option>QLD</option><option>TAS</option>
+            <option>VIC</option><option>WA</option>
+          </select>
+        </div>
+        <div class="field"><label>Country <span class="req">*</span></label>
+          <select id="b-country" required>
+            <option value="AU" selected>Australia</option>
+            <option value="NZ">New Zealand</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="field full"><label>Full Name on Account <span class="req">*</span></label>
+          <input type="text" id="b-fullname" placeholder="Jane Smith" required/>
+        </div>
+        <div class="field full"><label>Notes</label><input type="text" placeholder="e.g. Accounting Dept" /></div>
+      </div>`;
+  }
+
+  document.getElementById('billingFields').innerHTML = billingFieldsHTML();
+
+  function toggleBillingSame() {
+    const cb = document.getElementById('billingSame');
+    const grid = document.getElementById('billingGrid');
+    if (cb.checked) {
+      // autofill from first delivery address inputs
+      const firstCard = document.querySelector('#deliveryList .address-card');
+      if (firstCard) {
+        const inputs = firstCard.querySelectorAll('input, select');
+        const bFields = ['b-unit','b-number','b-street','b-street2','b-city','b-post'];
+        // map positionally: unit(0), number(1), street(2 — skip label), street2(3), city(4), post(5), state select, country select
+        const srcInputs = firstCard.querySelectorAll('.field input:not([placeholder*="Label"]), .field select');
+        const mapping = {
+          'b-unit': 0, 'b-number': 1, 'b-street': 2, 'b-street2': 3,
+          'b-city': 4, 'b-post': 5, 'b-state': 6, 'b-country': 7
+        };
+        for (const [id, idx] of Object.entries(mapping)) {
+          const el = document.getElementById(id);
+          if (el && srcInputs[idx]) el.value = srcInputs[idx].value;
+        }
+        // autofill name from personal info
+        const fn = document.getElementById('firstName').value;
+        const ln = document.getElementById('lastName').value;
+        if (fn || ln) document.getElementById('b-fullname').value = (fn + ' ' + ln).trim();
+      }
+      grid.style.opacity = '0.5';
+      grid.style.pointerEvents = 'none';
+    } else {
+      grid.style.opacity = '1';
+      grid.style.pointerEvents = '';
+    }
+  }
+
+  // ── CONTACT ROWS ──────────────────────────────────────────
+  let contactCount = 0;
+
+  function addContact() {
+    contactCount++;
+    const list = document.getElementById('contactList');
+    const row = document.createElement('div');
+    row.className = 'contact-row';
+    row.id = `contact-${contactCount}`;
+    row.innerHTML = `
+      <select>
+        <option value="">— Type —</option>
+        <option>Mobile Phone</option>
+        <option>Home Phone</option>
+        <option>Work Phone</option>
+        <option>Email</option>
+        <option>WhatsApp</option>
+        <option>Messenger</option>
+        <option>WeChat</option>
+        <option>Telegram</option>
+        <option>Other</option>
+      </select>
+      <input type="text" placeholder="Enter contact value" />
+      <button type="button" class="btn-remove" onclick="removeContact(${contactCount})" title="Remove">✕</button>
+      <label class="notif-label">
+        <input type="checkbox" id="notif-${contactCount}" />Use for notifications
+      </label>
+      <input type="text" placeholder="Enter description (optional)" />`;
+    list.appendChild(row);
+  }
+
+  function removeContact(id) {
+    const el = document.getElementById(`contact-${id}`);
+    if (el) el.remove();
+  }
+
+  document.getElementById('btnAddContact').addEventListener('click', addContact);
+
+  // ── PASSWORD STRENGTH ─────────────────────────────────────
+  document.getElementById('password').addEventListener('input', function() {
+    const val = this.value;
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w: '0%', color: '#e0e0e0', text: '' },
+      { w: '25%', color: '#cc0000', text: 'Weak' },
+      { w: '50%', color: '#ff6600', text: 'Fair' },
+      { w: '75%', color: '#f0b429', text: 'Good' },
+      { w: '100%', color: '#2e7d32', text: 'Strong' },
+    ];
+    const l = levels[score];
+    fill.style.width = l.w;
+    fill.style.background = l.color;
+    label.textContent = l.text;
+    label.style.color = l.color;
+  });
+
+  // ── FORM VALIDATION ───────────────────────────────────────
+  function showErr(id, show) {
+    const el = document.getElementById('err-' + id);
+    if (el) el.classList.toggle('show', show);
+    const input = document.getElementById(id);
+    if (input) input.classList.toggle('error', show);
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let valid = true;
+
+    const checks = [
+      { id: 'username', test: v => v.length >= 4 && /^[a-zA-Z0-9]+$/.test(v) },
+      { id: 'password', test: v => v.length >= 8 },
+      { id: 'firstName', test: v => v.trim().length > 0 },
+      { id: 'lastName', test: v => v.trim().length > 0 },
+      { id: 'dob', test: v => v.length > 0 },
+      { id: 'email', test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'phone', test: v => v.trim().length >= 8 },
+    ];
+
+    checks.forEach(({ id, test }) => {
+      const val = document.getElementById(id)?.value || '';
+      const fail = !test(val);
+      showErr(id, fail);
+      if (fail) valid = false;
+    });
+
+    // confirm password
+    const pw = document.getElementById('password').value;
+    const cpw = document.getElementById('confirmPassword').value;
+    const confirmFail = pw !== cpw || cpw.length === 0;
+    showErr('confirm', confirmFail);
+    if (confirmFail) valid = false;
+
+    // terms
+    const terms = document.getElementById('terms').checked;
+    const termsErr = document.getElementById('err-terms');
+    termsErr.classList.toggle('show', !terms);
+    if (!terms) valid = false;
+
+    if (valid) {
+      alert('✅ Account created successfully! Welcome to ParcelGo.');
+    } else {
+      document.querySelector('.field .error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+</script>
+</body>
+</html>
